@@ -30,7 +30,9 @@
 #include "console_logger.h"
 
 #include <iostream>
+#include <regex>
 #include <sstream>
+#include <stdexcept>
 #include <tuple>
 
 #include "logger.h"
@@ -50,6 +52,23 @@ using TinyTest::MakeTest;
 using TinyTest::MakeTestSuite;
 using TinyTest::TestResults;
 string no_errors = "no errors";
+
+// Check each timestamp independently so entries can span a second or date boundary.
+string NormalizeTimestamps(const string &output) {
+  static const std::regex timestamp(
+      R"(\[([0-9]{4})-(0[1-9]|1[0-2])-([0-9]{2})T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z\])");
+  static const int days_in_month[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  for (std::sregex_iterator it(output.begin(), output.end(), timestamp); it != std::sregex_iterator(); ++it) {
+    const int year = std::stoi((*it)[1]);
+    const int month = std::stoi((*it)[2]);
+    const int day = std::stoi((*it)[3]);
+    const bool leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    if (year == 0 || day < 1 || day > days_in_month[month - 1] + (month == 2 && leap)) {
+      return "Invalid date in " + output;
+    }
+  }
+  return std::regex_replace(output, timestamp, "<UTC>");
+}
 
 } // namespace
 
@@ -187,6 +206,88 @@ TestResults test_ConsoleLogger_SetOutputStream() {
       }));
 }
 
+TestResults test_ConsoleLogger_Timestamps() {
+  auto log_entries = []() {
+    ostringstream output;
+    ConsoleLogger destination;
+    destination.SetOutputStream(output);
+    const std::runtime_error ex("test error");
+    for (bool enabled : {true, false}) {
+      destination.SetTimestampsEnabled(enabled);
+      destination.LogMessage(Logger::Info, "ready");
+      destination.LogError(Logger::Error, ex);
+      destination.LogError(Logger::Warning, "retry", ex);
+    }
+    return NormalizeTimestamps(output.str());
+  };
+  return ExecuteSuite(MakeTestSuite(
+      "CPPUtils::ConsoleLogger::SetTimestampsEnabled",
+      log_entries,
+      {MakeTest("should toggle one prefix per message and per exception overload",
+                string("<UTC> [Info] ready\n"
+                       "<UTC> [Error] caught exception: test error\n"
+                       "<UTC> [Warning] retry with caught exception test error\n"
+                       "[Info] ready\n"
+                       "[Error] caught exception: test error\n"
+                       "[Warning] retry with caught exception test error\n"),
+                make_tuple())}));
+}
+
+TestResults test_ConsoleLogger_LogTimestamp() {
+  auto switch_stream = [](bool enabled) {
+    ostringstream first, second;
+    ConsoleLogger destination;
+    destination.SetOutputStream(first);
+    destination.SetTimestampsEnabled(enabled);
+    destination.LogMessage(Logger::Info, "before");
+    destination.SetOutputStream(second);
+    const string on_switch = second.str();
+    destination.LogTimestamp();
+    const string marker = NormalizeTimestamps(second.str());
+    destination.LogMessage(Logger::Info, "after");
+    return make_tuple(NormalizeTimestamps(first.str()), on_switch, marker, NormalizeTimestamps(second.str()));
+  };
+  return ExecuteSuite(MakeTestSuite(
+      "CPPUtils::ConsoleLogger::LogTimestamp",
+      switch_stream,
+      {MakeTest("should mark only the new stream and leave prefixes disabled",
+                make_tuple(string("[Info] before\n"), string(), string("<UTC>\n"), string("<UTC>\n[Info] after\n")),
+                make_tuple(false)),
+       MakeTest("should mark only the new stream and keep prefixes enabled",
+                make_tuple(string("<UTC> [Info] before\n"),
+                           string(),
+                           string("<UTC>\n"),
+                           string("<UTC>\n<UTC> [Info] after\n")),
+                make_tuple(true))}));
+}
+
+TestResults test_ConsoleLogger_TimestampFiltering() {
+  auto log = []() {
+    ostringstream timed_output, plain_output;
+    auto timed = make_shared<ConsoleLogger>();
+    auto plain = make_shared<ConsoleLogger>();
+    timed->SetOutputStream(timed_output);
+    plain->SetOutputStream(plain_output);
+    timed->SetTimestampsEnabled(true);
+    timed->SetMinType(Logger::Info);
+    timed->SetMaxType(Logger::Warning);
+    auto logger = Logger::GetUnique();
+    logger->AddDestination(timed);
+    logger->AddDestination(plain);
+    logger->LogDebug("low");
+    logger->LogInfo("accepted");
+    logger->LogError(std::runtime_error("high"));
+    return make_tuple(NormalizeTimestamps(timed_output.str()), plain_output.str());
+  };
+  return ExecuteSuite(MakeTestSuite(
+      "CPPUtils::ConsoleLogger with CPPUtils::Logger",
+      log,
+      {MakeTest("should prefix only accepted entries on the enabled destination",
+                make_tuple(string("<UTC> [Info] accepted\n"),
+                           string("[Debug] low\n[Info] accepted\n[Error] caught exception: high\n")),
+                make_tuple())}));
+}
+
 int main(int argc, char *argv[]) {
   TestResults results;
 
@@ -194,6 +295,9 @@ int main(int argc, char *argv[]) {
   results += test_ConsoleLogger_LogErrorWithMessage();
   results += test_ConsoleLogger_LogErrorWithoutMessage();
   results += test_ConsoleLogger_SetOutputStream();
+  results += test_ConsoleLogger_Timestamps();
+  results += test_ConsoleLogger_LogTimestamp();
+  results += test_ConsoleLogger_TimestampFiltering();
 
   PrintResults(cout, results);
 

@@ -68,8 +68,15 @@ public:
   /// @param ex The exception to log.
   virtual void LogError(const Logger::MessageType &type, const std::string &message, const std::exception &ex) const;
 
-  /// @brief Sets the output stream used for logging.
-  /// @param os The std::ostream to use for logging.
+  /// @brief Enables or disables a [YYYY-MM-DDTHH:MM:SSZ] UTC prefix on each message and exception.
+  /// @param enabled Whether to prefix entries on this destination. Defaults to false.
+  void SetTimestampsEnabled(bool enabled);
+
+  /// @brief Writes one [YYYY-MM-DDTHH:MM:SSZ] UTC line to the current stream, independent of entry prefixes.
+  void LogTimestamp() const;
+
+  /// @brief Changes the output stream without writing to it or changing the timestamp setting.
+  /// @param os The caller-owned stream to use for logging.
   virtual void SetOutputStream(std::ostream &os);
 
   /// @brief Gets the current output stream.
@@ -77,12 +84,16 @@ public:
   virtual std::ostream &GetOutputStream();
 
 private:
+  /// @brief Writes the optional timestamp and message type, then returns the stream for the entry text.
+  std::ostream &WriteEntryPrefix(const Logger::MessageType &type) const;
+
   /// @brief Gets the title to be used based on the @link MessageType @endlink.
   /// @param type The @link Logger::MessageType @endlink to get the title for.
   /// @return The title to be used for this @link MessageType @endlink.
   std::string GetTitle(const Logger::MessageType &type) const;
 
   std::reference_wrapper<std::ostream> os_;
+  bool timestamps_enabled_ = false;
 };
 
 /// @}

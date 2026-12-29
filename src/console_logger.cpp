@@ -28,31 +28,78 @@
  **********************************************************************************************************************/
 #include "console_logger.h"
 
+#include <ctime>
 #include <iostream>
+#include <mutex>
 #include <string>
 
 namespace CPPUtils {
 namespace {
 using std::endl;
 using std::string;
+
+bool GetUtcTime(std::time_t now, std::tm& utc) {
+#if defined(_WIN32)
+  return gmtime_s(&utc, &now) == 0;
+#elif defined(__unix__) || defined(__APPLE__)
+  return gmtime_r(&now, &utc) != nullptr;
+#else
+  // std::gmtime may reuse the same storage across calls from different destinations.
+  static std::mutex mutex;
+  std::lock_guard<std::mutex> lock(mutex);
+  const auto* result = std::gmtime(&now);
+  if (!result) {
+    return false;
+  }
+  utc = *result;
+  return true;
+#endif
+}
+
+string CurrentTimestamp() {
+  const auto now = std::time(nullptr);
+  std::tm utc{};
+  char timestamp[sizeof("[YYYY-MM-DDTHH:MM:SSZ]")];
+  if (now == static_cast<std::time_t>(-1) || !GetUtcTime(now, utc) ||
+      std::strftime(timestamp, sizeof(timestamp), "[%Y-%m-%dT%H:%M:%SZ]", &utc) == 0) {
+    return "[timestamp unavailable]";
+  }
+  return timestamp;
+}
 }  // End namespace
 
 ConsoleLogger::ConsoleLogger() : os_(std::cout) {}
 
 ConsoleLogger::~ConsoleLogger() {}
 
+void ConsoleLogger::SetTimestampsEnabled(bool enabled) {
+  timestamps_enabled_ = enabled;
+}
+
+void ConsoleLogger::LogTimestamp() const {
+  os_.get() << CurrentTimestamp() << endl;
+}
+
+std::ostream& ConsoleLogger::WriteEntryPrefix(const Logger::MessageType& type) const {
+  auto& os = os_.get();
+  if (timestamps_enabled_) {
+    os << CurrentTimestamp() << ' ';
+  }
+  return os << "[" << GetTitle(type) << "] ";
+}
+
 void ConsoleLogger::LogMessage(const Logger::MessageType& type, const std::string& message) const {
-  os_.get() << "[" << GetTitle(type) << "] " << message << endl;
+  WriteEntryPrefix(type) << message << endl;
 }
 
 void ConsoleLogger::LogError(const Logger::MessageType& type, const std::exception& ex) const {
-  os_.get() << "[" << GetTitle(type) << "] caught exception: " << ex.what() << endl;
+  WriteEntryPrefix(type) << "caught exception: " << ex.what() << endl;
 }
 
 void ConsoleLogger::LogError(const Logger::MessageType& type,
                              const std::string& message,
                              const std::exception& ex) const {
-  os_.get() << "[" << GetTitle(type) << "] " << message << " with caught exception " << ex.what() << endl;
+  WriteEntryPrefix(type) << message << " with caught exception " << ex.what() << endl;
 }
 
 string ConsoleLogger::GetTitle(const Logger::MessageType& type) const {
