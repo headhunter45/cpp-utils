@@ -1,0 +1,19 @@
+# Changelog
+
+## [1.0.0] - Unreleased
+
+### Added
+
+- CMake targets named `CPPUtils::…` for `find_package` and `FetchContent`, with install rules.
+- Packages for Linux, macOS and Windows, built and tested by CI, and a release workflow that publishes them.
+- Open Tasks for tracking work, and a plan for supporting TinyTest.
+
+### Changed
+
+- The CMake targets are called `cpputils_…` internally, so that names such as `logger` cannot clash with those of your project. Link the `CPPUtils::…` names.
+- Embedded in another project, cpp-utils no longer builds its tests or downloads anything.
+
+### Removed
+
+- The copy of TinyTest. The tests now download the real one.
+- The Bazel build.
