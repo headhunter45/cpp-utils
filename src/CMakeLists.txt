@@ -15,6 +15,9 @@ function(cpputils_add_library name)
     EXPORT_NAME ${name}
     POSITION_INDEPENDENT_CODE ON)
   target_link_libraries(${target} PUBLIC ${ARGN})
+  if(MSVC)
+    target_compile_options(${target} PRIVATE /utf-8)
+  endif()
   if(CPPUTILS_INSTALL)
     install(TARGETS ${target} EXPORT CPPUtilsTargets
       ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
