@@ -1,29 +1,34 @@
-# Define the ansi_escapes library
-add_library(ansi_escapes ansi_escapes.cpp)
-target_include_directories(ansi_escapes PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+include(GNUInstallDirs)
 
-# Define the console_logger library
-add_library(console_logger console_logger.cpp)
-target_include_directories(console_logger PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(console_logger PRIVATE logger)
+# Adds the library cpputils_<name> (alias CPPUtils::<name>) built from <name>.cpp/.h.
+# The prefix keeps target and archive names from clashing with an embedding project's own.
+# Extra arguments are public dependencies, because the headers include each other.
+function(cpputils_add_library name)
+  set(target cpputils_${name})
+  add_library(${target} ${name}.cpp ${name}.h)
+  add_library(CPPUtils::${name} ALIAS ${target})
+  target_compile_features(${target} PUBLIC cxx_std_17)
+  target_include_directories(${target} PUBLIC
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
+    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/cpputils>")
+  set_target_properties(${target} PROPERTIES
+    EXPORT_NAME ${name}
+    POSITION_INDEPENDENT_CODE ON)
+  target_link_libraries(${target} PUBLIC ${ARGN})
+  if(CPPUTILS_INSTALL)
+    install(TARGETS ${target} EXPORT CPPUtilsTargets
+      ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+      LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+      RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(FILES ${name}.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/cpputils)
+  endif()
+endfunction()
 
-# Define the logger library
-add_library(logger logger.cpp)
-target_include_directories(logger PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-
-# Define the pretty_print library
-add_library(pretty_print pretty_print.cpp)
-target_include_directories(pretty_print PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-
-# Define the windows_logger library only for Windows
+cpputils_add_library(pretty_print)
+cpputils_add_library(ansi_escapes CPPUtils::pretty_print)
+cpputils_add_library(logger)
+cpputils_add_library(console_logger CPPUtils::logger)
 if(WIN32)
-    add_library(windows_logger windows_logger.cpp)
-    target_include_directories(windows_logger PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(windows_logger PRIVATE logger)
-    set_target_properties(windows_logger PROPERTIES COMPILE_DEFINITIONS "_WIN32")
+  cpputils_add_library(windows_logger CPPUtils::logger)
+  target_link_libraries(cpputils_windows_logger PUBLIC user32)
 endif()
-
-# Define the tinytest library
-add_library(tinytest tinytest.cpp)
-target_include_directories(tinytest PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(tinytest PRIVATE pretty_print) 

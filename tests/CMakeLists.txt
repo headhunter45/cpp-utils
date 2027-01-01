@@ -1,34 +1,18 @@
-# Enable testing
-enable_testing()
+# Temporary: a private copy of TinyTest, built only for these tests.
+add_library(cpputils_vendored_tinytest STATIC ../src/tinytest.cpp)
+target_link_libraries(cpputils_vendored_tinytest PUBLIC CPPUtils::pretty_print)
+add_library(TinyTest::tinytest ALIAS cpputils_vendored_tinytest)
 
-# Define the ansi_escapes_test executable
-add_executable(ansi_escapes_test ansi_escapes_test.cpp)
-target_link_libraries(ansi_escapes_test PRIVATE ansi_escapes tinytest)
-add_test(NAME ansi_escapes_test COMMAND ansi_escapes_test)
+function(cpputils_add_test name)
+  add_executable(${name}_test ${name}_test.cpp)
+  target_link_libraries(${name}_test PRIVATE CPPUtils::${name} TinyTest::tinytest)
+  add_test(NAME ${name}_test COMMAND ${name}_test)
+endfunction()
 
-# Define the console_logger_test executable
-add_executable(console_logger_test console_logger_test.cpp)
-target_link_libraries(console_logger_test PRIVATE console_logger tinytest)
-add_test(NAME console_logger_test COMMAND console_logger_test)
-
-# Define the logger_test executable
-add_executable(logger_test logger_test.cpp)
-target_link_libraries(logger_test PRIVATE logger tinytest)
-add_test(NAME logger_test COMMAND logger_test)
-
-# Define the pretty_print_test executable
-add_executable(pretty_print_test pretty_print_test.cpp)
-target_link_libraries(pretty_print_test PRIVATE pretty_print tinytest)
-add_test(NAME pretty_print_test COMMAND pretty_print_test)
-
-# Define the windows_logger_test executable only for Windows
+cpputils_add_test(ansi_escapes)
+cpputils_add_test(console_logger)
+cpputils_add_test(logger)
+cpputils_add_test(pretty_print)
 if(WIN32)
-    add_executable(windows_logger_test windows_logger_test.cpp)
-    target_link_libraries(windows_logger_test PRIVATE windows_logger tinytest)
-    add_test(NAME windows_logger_test COMMAND windows_logger_test)
+  cpputils_add_test(windows_logger)
 endif()
-
-# Define the tinytest_test executable
-add_executable(tinytest_test tinytest_test.cpp)
-target_link_libraries(tinytest_test PRIVATE tinytest gtest_main gtest gmock)
-add_test(NAME tinytest_test COMMAND tinytest_test) 
