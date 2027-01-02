@@ -7,6 +7,7 @@
 - CMake targets named `CPPUtils::…` for `find_package` and `FetchContent`, with install rules.
 - Packages for Linux, macOS and Windows, built and tested by CI, and a release workflow that publishes them.
 - Open Tasks for tracking work, and a plan for supporting TinyTest.
+- `ConsoleLogger` can start each entry with the UTC time (`SetTimestampsEnabled`) and write a line with just the time (`LogTimestamp`). Thanks to Zbcc0826.
 
 ### Changed
 

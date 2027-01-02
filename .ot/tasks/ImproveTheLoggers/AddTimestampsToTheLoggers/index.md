@@ -15,7 +15,13 @@ tags:
 
 # Add timestamps to the loggers
 
-Pull request https://github.com/headhunter45/cpp-utils/pull/5 covers part of this. Check what is left after it is merged.
+Pull request https://github.com/headhunter45/cpp-utils/pull/5 did the `ConsoleLogger` part.
+
+- [x] `ConsoleLogger` writes the time before each entry, if enabled. It is called `SetTimestampsEnabled` instead of `IncludeTimestamp`.
+- [x] `ConsoleLogger::LogTimestamp`.
+- [ ] `Logger::LogTimestamp`, and a way to add the time to one message sent through `Logger`.
+- [ ] A function that writes a header for the current log session.
+- [ ] Optionally write that header when the output stream of a `ConsoleLogger` changes.
 
 ## From GitHub issue 2
 
