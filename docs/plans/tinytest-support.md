@@ -22,9 +22,9 @@ TinyTest uses one part of cpp-utils: `PrettyPrint`, to show expected and actual 
 2. Escape all control characters. This changes output, so update TinyTest's own tests in the same step.
 3. Print `optional`, `variant` and the other standard types.
 4. Print anything else as a fallback, and let types define their own printing.
-5. Move the headers to `<cpputils/…>`. Names like `logger.h` are too common to put on everyone's include path. Keep the old paths for one release so that TinyTest can follow.
+5. **Done.** Move the headers to `<cpputils/…>`. Names like `logger.h` are too common to put on everyone's include path.
 
-Steps 1 to 4 fit in 1.x releases.
+cpp-utils stays at 0.x for now, so each step can go into any 0.x release.
 
 ## Rules that keep the two libraries working together
 

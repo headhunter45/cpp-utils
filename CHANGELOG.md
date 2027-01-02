@@ -11,6 +11,7 @@
 
 ### Changed
 
+- Include the headers with their folder: `#include <cpputils/logger.h>` instead of `"logger.h"`. The short names no longer work, so they cannot clash with your own files.
 - The CMake targets are called `cpputils_…` internally, so that names such as `logger` cannot clash with those of your project. Link the `CPPUtils::…` names.
 - Embedded in another project, cpp-utils no longer builds its tests or downloads anything.
 

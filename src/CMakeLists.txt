@@ -29,10 +29,6 @@ function(cpputils_add_library name)
 endfunction()
 
 cpputils_add_library(pretty_print)
-# For TinyTest versions that include "pretty_print.h" without the folder.
-target_include_directories(cpputils_pretty_print PUBLIC
-  "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include/cpputils>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/cpputils>")
 cpputils_add_library(ansi_escapes CPPUtils::pretty_print)
 cpputils_add_library(logger)
 cpputils_add_library(console_logger CPPUtils::logger)

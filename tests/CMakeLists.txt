@@ -1,6 +1,6 @@
 # TinyTest itself depends on cpp-utils. That is not a cycle: only these tests use TinyTest,
 # and TinyTest reuses the CPPUtils::pretty_print target defined by this build.
-set(CPPUTILS_TINYTEST_TAG 254b0946277828326e4ac59bd9d869394039833f)
+set(CPPUTILS_TINYTEST_TAG 37f63680200082f1e8221f50411d4f792f95d0e4)
 if(NOT TARGET TinyTest::tinytest)
   include(FetchContent)
   FetchContent_Declare(tinytest
