@@ -14,7 +14,6 @@ TinyTest uses one part of cpp-utils: `PrettyPrint`, to show expected and actual 
 | A way for a type to define how it prints | Only `operator<<` |
 | Containers of move-only types | Does not compile, because containers are copied |
 | Strings with tabs, newlines and quotes | Printed as they are; only the escape character is escaped |
-| Empty tuples on wide streams | Prints `[]]` |
 
 ## Order of work
 

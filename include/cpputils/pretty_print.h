@@ -369,7 +369,7 @@ auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, const std::tuple<TArgs
   std::apply(
       [&os](auto &&...args) {
         if (sizeof...(TArgs) == 0) {
-          os << StringTraits<TChar>::Literal("[]", L"[]]");
+          os << StringTraits<TChar>::Literal("[]", L"[]");
           return;
         }
         size_t n = 0;

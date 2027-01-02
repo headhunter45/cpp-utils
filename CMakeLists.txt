@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(CPPUtils
-  VERSION 0.1.0
+  VERSION 0.1.1
   DESCRIPTION "Small C++17 helpers: pretty printing, ANSI escapes and logging."
   HOMEPAGE_URL "https://github.com/headhunter45/cpp-utils"
   LANGUAGES CXX)
