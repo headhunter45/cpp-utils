@@ -178,6 +178,28 @@ TestResults test_PrettyPrintWithATuple() {
       }));
 }
 
+TestResults test_PrettyPrintWithATupleToAWideStream() {
+  auto pretty_print = [](int i) -> wstring {
+    std::wostringstream os;
+    switch (i) {
+    case 1:
+      PrettyPrint(os, make_tuple(1, 9));
+      break;
+    case 2:
+      PrettyPrint(os, make_tuple());
+      break;
+    }
+    return os.str();
+  };
+  return ExecuteSuite(
+      MakeTestSuite("CPPUtils::PrettyPrint(std::wostream&, std::tuple)",
+                    pretty_print,
+                    {
+                        MakeTest("should print a tuple of integers", (wstring) L"[ 1, 9 ]", make_tuple(1)),
+                        MakeTest("should print an empty tuple", (wstring) L"[]", make_tuple(2)),
+                    }));
+}
+
 TestResults test_PrettyPrintWithAnInitializerList() {
   auto pretty_print = [](int i) {
     ostringstream os;
@@ -434,6 +456,7 @@ int main(int argc, char *argv[]) {
   results += test_PrettyPrintWithAString();
   results += test_PrettyPrintWithAStringView();
   results += test_PrettyPrintWithATuple();
+  results += test_PrettyPrintWithATupleToAWideStream();
   results += test_PrettyPrintWithAnInitializerList();
   results += test_PrettyPrintWithDifferentContainerTypes();
   results += test_PrettyPrintWithSimpleTypes();

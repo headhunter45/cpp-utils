@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] - Unreleased
+
+### Fixed
+
+- `PrettyPrint` prints an empty tuple as `[]` on wide streams. Before, it printed `[]]`.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added
