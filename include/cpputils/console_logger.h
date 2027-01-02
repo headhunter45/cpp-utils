@@ -36,7 +36,7 @@
 #include <ostream>
 #include <string>
 
-#include "logger.h"
+#include <cpputils/logger.h>
 
 namespace CPPUtils {
 /// @addtogroup logger Logger

@@ -6,16 +6,16 @@ Small C++17 utility libraries. Link only the ones you need.
 
 | Target | Header | What it does |
 | --- | --- | --- |
-| `CPPUtils::pretty_print` | `pretty_print.h` | Prints strings, containers, tuples, pairs and queues readably |
-| `CPPUtils::ansi_escapes` | `ansi_escapes.h` | Terminal colors: 8-bit and true color |
-| `CPPUtils::logger` | `logger.h` | A logger with levels and any number of destinations |
-| `CPPUtils::console_logger` | `console_logger.h` | Destination that writes to a stream |
-| `CPPUtils::windows_logger` | `windows_logger.h` | Shows messages in a message box. Windows only |
+| `CPPUtils::pretty_print` | `cpputils/pretty_print.h` | Prints strings, containers, tuples, pairs and queues readably |
+| `CPPUtils::ansi_escapes` | `cpputils/ansi_escapes.h` | Terminal colors: 8-bit and true color |
+| `CPPUtils::logger` | `cpputils/logger.h` | A logger with levels and any number of destinations |
+| `CPPUtils::console_logger` | `cpputils/console_logger.h` | Destination that writes to a stream |
+| `CPPUtils::windows_logger` | `cpputils/windows_logger.h` | Shows messages in a message box. Windows only |
 
 ```cpp
-#include <console_logger.h>
-#include <logger.h>
-#include <pretty_print.h>
+#include <cpputils/console_logger.h>
+#include <cpputils/logger.h>
+#include <cpputils/pretty_print.h>
 
 #include <iostream>
 #include <memory>
@@ -47,7 +47,7 @@ timestamp and a newline, whether entry timestamps are enabled or disabled.
 
 ```cpp
 #include <sstream>
-#include "console_logger.h"
+#include <cpputils/console_logger.h>
 
 void example() {
   std::ostringstream first, second;

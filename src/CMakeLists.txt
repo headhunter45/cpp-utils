@@ -5,12 +5,13 @@ include(GNUInstallDirs)
 # Extra arguments are public dependencies, because the headers include each other.
 function(cpputils_add_library name)
   set(target cpputils_${name})
-  add_library(${target} ${name}.cpp ${name}.h)
+  set(header "${PROJECT_SOURCE_DIR}/include/cpputils/${name}.h")
+  add_library(${target} ${name}.cpp "${header}")
   add_library(CPPUtils::${name} ALIAS ${target})
   target_compile_features(${target} PUBLIC cxx_std_17)
   target_include_directories(${target} PUBLIC
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
-    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/cpputils>")
+    "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
+    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
   set_target_properties(${target} PROPERTIES
     EXPORT_NAME ${name}
     POSITION_INDEPENDENT_CODE ON)
@@ -23,11 +24,15 @@ function(cpputils_add_library name)
       ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
       LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
       RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-    install(FILES ${name}.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/cpputils)
+    install(FILES "${header}" DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/cpputils)
   endif()
 endfunction()
 
 cpputils_add_library(pretty_print)
+# For TinyTest versions that include "pretty_print.h" without the folder.
+target_include_directories(cpputils_pretty_print PUBLIC
+  "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include/cpputils>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/cpputils>")
 cpputils_add_library(ansi_escapes CPPUtils::pretty_print)
 cpputils_add_library(logger)
 cpputils_add_library(console_logger CPPUtils::logger)

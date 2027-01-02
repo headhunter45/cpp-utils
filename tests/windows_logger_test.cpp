@@ -28,14 +28,14 @@
  * IN THE SOFTWARE.                                                                                                   *
  *                                                                                                                    *
  **********************************************************************************************************************/
-#include "windows_logger.h"
+#include <cpputils/windows_logger.h>
 #ifdef _WIN32
 #include <iostream>
 #include <sstream>
 #include <tuple>
 #include <winuser.h>
 
-#include "logger.h"
+#include <cpputils/logger.h>
 #include "tinytest.h"
 
 namespace {

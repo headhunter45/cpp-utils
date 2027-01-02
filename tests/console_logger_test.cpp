@@ -27,7 +27,7 @@
  * IN THE SOFTWARE.                                                                                                   *
  *                                                                                                                    *
  **********************************************************************************************************************/
-#include "console_logger.h"
+#include <cpputils/console_logger.h>
 
 #include <iostream>
 #include <regex>
@@ -35,7 +35,7 @@
 #include <stdexcept>
 #include <tuple>
 
-#include "logger.h"
+#include <cpputils/logger.h>
 #include "tinytest.h"
 
 namespace {
