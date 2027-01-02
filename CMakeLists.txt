@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(CPPUtils
-  VERSION 1.0.0
+  VERSION 0.1.0
   DESCRIPTION "Small C++17 helpers: pretty printing, ANSI escapes and logging."
   HOMEPAGE_URL "https://github.com/headhunter45/cpp-utils"
   LANGUAGES CXX)
@@ -33,7 +33,7 @@ if(CPPUTILS_INSTALL)
   install(EXPORT CPPUtilsTargets NAMESPACE CPPUtils:: DESTINATION "${CPPUTILS_CMAKE_DIR}")
   configure_package_config_file(cmake/CPPUtilsConfig.cmake.in CPPUtilsConfig.cmake
     INSTALL_DESTINATION "${CPPUTILS_CMAKE_DIR}")
-  write_basic_package_version_file(CPPUtilsConfigVersion.cmake COMPATIBILITY SameMajorVersion)
+  write_basic_package_version_file(CPPUtilsConfigVersion.cmake COMPATIBILITY SameMinorVersion)
   install(FILES
     "${CMAKE_CURRENT_BINARY_DIR}/CPPUtilsConfig.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/CPPUtilsConfigVersion.cmake"
