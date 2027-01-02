@@ -201,11 +201,17 @@ auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, const std::tuple<TArgs
 /// @tparam TContainer The type of the container to print.
 /// @tparam Ignore this parameter it has a default value.
 /// @tparam Ignore this parameter it has a default value.
+/// @tparam Ignore this parameter it has a default value.
 /// @param os The output stream to write to.
 /// @param container The container to print.
 /// @return The output stream for chaining.
-template <typename TChar, typename TTraits, typename TContainer, typename, typename>
-auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, TContainer container);
+template <typename TChar,
+          typename TTraits,
+          typename TContainer,
+          typename = decltype(std::begin(std::declval<TContainer>())),
+          typename = decltype(std::end(std::declval<TContainer>())),
+          typename = typename TContainer::value_type>
+auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, const TContainer &container);
 
 /// @brief This function prints an initializer list to the output stream.
 ///
@@ -245,7 +251,7 @@ auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, std::queue<TItem> queu
 /// @param value The pair to print.
 /// @return The output stream for chaining.
 template <typename TChar, typename TTraits, typename TFirst, typename TSecond>
-auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, std::pair<TFirst, TSecond> value);
+auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, const std::pair<TFirst, TSecond> &value);
 
 /// @brief This function prints other items. It just pipes the item to the output stream.
 /// @tparam TChar The character type of our stream.
@@ -258,7 +264,7 @@ template <typename TChar,
           typename TTraits,
           typename TItem,
           typename std::enable_if<!is_container<TItem>::value>::type * = nullptr>
-auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, TItem item);
+auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, const TItem &item);
 /// @}
 
 /// @name Pretty Print with Separator
@@ -369,7 +375,7 @@ auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, const std::tuple<TArgs
   std::apply(
       [&os](auto &&...args) {
         if (sizeof...(TArgs) == 0) {
-          os << StringTraits<TChar>::Literal("[]", L"[]]");
+          os << StringTraits<TChar>::Literal("[]", L"[]");
           return;
         }
         size_t n = 0;
@@ -384,13 +390,8 @@ auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, const std::tuple<TArgs
 }
 
 // STL containers
-template <typename TChar,
-          typename TTraits,
-          typename TContainer,
-          typename = decltype(std::begin(std::declval<TContainer>())),
-          typename = decltype(std::end(std::declval<TContainer>())),
-          typename = typename TContainer::value_type>
-auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, TContainer container) {
+template <typename TChar, typename TTraits, typename TContainer, typename, typename, typename>
+auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, const TContainer &container) {
   if (container.size() <= 0) {
     os << StringTraits<TChar>::Literal("[]", L"[]");
   } else {
@@ -445,7 +446,7 @@ auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, std::queue<TItem> queu
 
 // std::pair
 template <typename TChar, typename TTraits, typename TFirst, typename TSecond>
-auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, std::pair<TFirst, TSecond> value) {
+auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, const std::pair<TFirst, TSecond> &value) {
   os << StringTraits<TChar>::Literal("(", L"(");
   PrettyPrint(os, value.first);
   os << StringTraits<TChar>::Literal(", ", L", ");
@@ -459,7 +460,7 @@ template <typename TChar,
           typename TTraits,
           typename TItem,
           typename std::enable_if<!is_container<TItem>::value>::type *>
-auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, TItem item) {
+auto &PrettyPrint(std::basic_ostream<TChar, TTraits> &os, const TItem &item) {
   os << item;
   return os;
 }

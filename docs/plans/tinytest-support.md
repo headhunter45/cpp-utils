@@ -12,13 +12,11 @@ TinyTest uses one part of cpp-utils: `PrettyPrint`, to show expected and actual 
 | `optional`, `variant`, smart pointers, `nullptr`, paths | Does not compile, or prints an address |
 | Scoped enums, and types without `operator<<` | Does not compile, with a long error |
 | A way for a type to define how it prints | Only `operator<<` |
-| Containers of move-only types | Does not compile, because containers are copied |
 | Strings with tabs, newlines and quotes | Printed as they are; only the escape character is escaped |
-| Empty tuples on wide streams | Prints `[]]` |
 
 ## Order of work
 
-1. Fix the wide tuple, and print by reference. Small, and nothing else depends on them.
+1. **Done.** Fix the wide tuple, and print by reference.
 2. Escape all control characters. This changes output, so update TinyTest's own tests in the same step.
 3. Print `optional`, `variant` and the other standard types.
 4. Print anything else as a fallback, and let types define their own printing.

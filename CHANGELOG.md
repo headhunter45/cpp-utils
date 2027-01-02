@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1] - Unreleased
+
+### Fixed
+
+- `PrettyPrint` no longer copies containers, pairs and single items, so it can print types that can only be moved. An `operator<<` for your own type has to accept a const object. Queues are still copied.
+- `PrettyPrint` can print a tuple that holds a container. Before, that did not compile.
+- `PrettyPrint` prints an empty tuple as `[]` on wide streams. Before, it printed `[]]`.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added

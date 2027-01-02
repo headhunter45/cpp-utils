@@ -38,6 +38,7 @@
 #include <string>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 namespace {
 using std::make_tuple;
@@ -50,6 +51,15 @@ using TinyTest::MakeTestSuite;
 using TinyTest::TestResults;
 using namespace CPPUtils;
 using std::wstring;
+
+// Can be moved but not copied, so printing it only compiles if nothing makes a copy.
+struct MoveOnly {
+  explicit MoveOnly(int value) : value(value) {}
+  MoveOnly(MoveOnly &&) = default;
+  int value;
+};
+
+std::ostream &operator<<(std::ostream &os, const MoveOnly &item) { return os << item.value; }
 } // End namespace
 
 TestResults test_EscapeForPrintingWithAConstCharPointer() {
@@ -165,6 +175,9 @@ TestResults test_PrettyPrintWithATuple() {
     case 3:
       PrettyPrint(os, make_tuple("one", "two", "three"));
       break;
+    case 4:
+      PrettyPrint(os, make_tuple(std::vector<int>{1, 2}, 3));
+      break;
     }
     return os.str();
   };
@@ -175,7 +188,30 @@ TestResults test_PrettyPrintWithATuple() {
           MakeTest("should print a tuple of mixed types", (string) "[ 1, \"hello\", 9 ]", make_tuple(1)),
           MakeTest("should print an empty tuple", (string) "[]", make_tuple(2)),
           MakeTest("should print a tuple of strings", (string) "[ \"one\", \"two\", \"three\" ]", make_tuple(3)),
+          MakeTest("should print a tuple holding a vector", (string) "[ [ 1, 2 ], 3 ]", make_tuple(4)),
       }));
+}
+
+TestResults test_PrettyPrintWithATupleToAWideStream() {
+  auto pretty_print = [](int i) -> wstring {
+    std::wostringstream os;
+    switch (i) {
+    case 1:
+      PrettyPrint(os, make_tuple(1, 9));
+      break;
+    case 2:
+      PrettyPrint(os, make_tuple());
+      break;
+    }
+    return os.str();
+  };
+  return ExecuteSuite(
+      MakeTestSuite("CPPUtils::PrettyPrint(std::wostream&, std::tuple)",
+                    pretty_print,
+                    {
+                        MakeTest("should print a tuple of integers", (wstring) L"[ 1, 9 ]", make_tuple(1)),
+                        MakeTest("should print an empty tuple", (wstring) L"[]", make_tuple(2)),
+                    }));
 }
 
 TestResults test_PrettyPrintWithAnInitializerList() {
@@ -331,6 +367,35 @@ TestResults test_PrettyPrintWithAPair() {
       }));
 }
 
+TestResults test_PrettyPrintWithoutCopying() {
+  auto pretty_print = [](int i) -> string {
+    ostringstream os;
+    switch (i) {
+    case 1:
+      PrettyPrint(os, MoveOnly(1));
+      break;
+    case 2: {
+      std::vector<MoveOnly> v;
+      v.emplace_back(1);
+      v.emplace_back(2);
+      PrettyPrint(os, v);
+      break;
+    }
+    case 3:
+      PrettyPrint(os, std::make_pair(MoveOnly(1), MoveOnly(2)));
+      break;
+    }
+    return os.str();
+  };
+  return ExecuteSuite(MakeTestSuite("CPPUtils::PrettyPrint without copying",
+                                    pretty_print,
+                                    {
+                                        MakeTest("should print a move-only item", (string) "1", make_tuple(1)),
+                                        MakeTest("should print a vector of them", (string) "[ 1, 2 ]", make_tuple(2)),
+                                        MakeTest("should print a pair of them", (string) "(1, 2)", make_tuple(3)),
+                                    }));
+}
+
 TestResults test_PrettyPrintWithSeparatorWithAConstCharPointer() {
   auto pretty_print = [](const char *separator, int id) -> string {
     ostringstream os;
@@ -434,10 +499,12 @@ int main(int argc, char *argv[]) {
   results += test_PrettyPrintWithAString();
   results += test_PrettyPrintWithAStringView();
   results += test_PrettyPrintWithATuple();
+  results += test_PrettyPrintWithATupleToAWideStream();
   results += test_PrettyPrintWithAnInitializerList();
   results += test_PrettyPrintWithDifferentContainerTypes();
   results += test_PrettyPrintWithSimpleTypes();
   results += test_PrettyPrintWithAPair();
+  results += test_PrettyPrintWithoutCopying();
 
   results += test_PrettyPrintWithSeparatorWithAConstCharPointer();
   results += test_PrettyPrintWithSeparatorWithAString();
